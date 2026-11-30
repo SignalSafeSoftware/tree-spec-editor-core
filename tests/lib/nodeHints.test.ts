@@ -24,6 +24,17 @@ function sampleNode(overrides: Partial<EditorNode> = {}): EditorNode {
 }
 
 describe('nodeHints', () => {
+    it('returns a concrete hint record even when clearing the last editor appearance', () => {
+        const original = sampleNode({ render_hints: { editor: { backgroundColor: '#fff' } } });
+        const cleared = patchEditorHints(original, { backgroundColor: undefined });
+        const hints: Record<string, unknown> = cleared.render_hints;
+        expect(hints).toEqual({});
+        expect(original.render_hints).toEqual({ editor: { backgroundColor: '#fff' } });
+        const initialized = patchEditorHints({ id: 'empty', type: 'prompt', prompt: '', choices: [] }, {});
+        const emptyHints: Record<string, unknown> = initialized.render_hints;
+        expect(emptyHints).toEqual({});
+    });
+
     it('reads empty theme and editor hints by default', () => {
         expect(getThemeHints(sampleNode())).toEqual({});
         expect(getEditorHints(sampleNode())).toEqual({});
@@ -155,6 +166,13 @@ describe('nodeHints', () => {
         const next = patchEditorHints(node, { fontSize: null as unknown as number });
 
         expect(next.render_hints?.editor).toBeUndefined();
+    });
+
+    it('clears explicit undefined presentation hints without mutating the source or unrelated namespaces', () => {
+        const node = sampleNode({ render_hints: { layout: 'callout', editor: { fontSize: 12, backgroundColor: '#eee', locked: true } } });
+        const next = patchEditorHints(node, { fontSize: undefined, backgroundColor: undefined, locked: false });
+        expect(next.render_hints).toEqual({ layout: 'callout', editor: { locked: false } });
+        expect(node.render_hints).toEqual({ layout: 'callout', editor: { fontSize: 12, backgroundColor: '#eee', locked: true } });
     });
 
     it('editorHintsToStyle maps only defined keys', () => {

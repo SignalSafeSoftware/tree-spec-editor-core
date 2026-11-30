@@ -5,6 +5,8 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/tree-spec-editor-core?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/tree-spec-editor-core)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/tree-spec-editor-core/blob/main/LICENSE)
 
+Release candidate: Preserve explicit clearing of optional editor hints in the defining model and declarations; the existing clearing regression remains covered. No publication or host adoption is implied; local verification uses explicit sealed upstream archives until release-order lockfiles can be regenerated normally.
+
 Framework-agnostic core for the SignalSafe **TreeSpec graph editor**: editor model types, pure tree operations, layout, validation, and keyboard/autosave helpers.
 
 | | |

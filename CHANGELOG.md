@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 2026-11-29
+
+Preserve explicit clearing of optional editor hints in the defining model and declarations; the existing clearing regression remains covered. `patchEditorHints` now declares its always-present `render_hints` record, including when the last appearance hint is cleared. Runtime JavaScript is unchanged.
+
+
 ## 0.2.5 — 2026-11-23
 
 - Publish npm releases through GitHub Actions OIDC trusted publishing.

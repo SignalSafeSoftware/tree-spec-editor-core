@@ -192,14 +192,19 @@ export function nodeTextWrapClassName(wrap: NodeTextWrap, context: 'block' | 'fl
     return context === 'flex' ? 'graph-editor-node-flex-truncate' : 'graph-editor-node-text-truncate';
 }
 
-export function patchEditorHints(node: EditorNode, patch: Partial<NodeEditorHints>): EditorNode {
+/** Explicit undefined clears a presentation hint; omitted keys retain their current value. */
+type EditorHintPatch = { [Key in keyof NodeEditorHints]?: NodeEditorHints[Key] | undefined };
+export function patchEditorHints(
+    node: EditorNode,
+    patch: EditorHintPatch,
+): EditorNode & { render_hints: Record<string, unknown> } {
     const { graph_position, ...rest } = patch;
     const editorPatch: Record<string, unknown> = { ...rest };
     if (graph_position !== undefined) {
         editorPatch[GRAPH_POSITION_KEY] = graph_position;
     }
     const render_hints = mergeNamespace(node, RENDER_HINTS_EDITOR_NS, editorPatch);
-    const next: EditorNode = { ...node, render_hints };
+    const next: EditorNode & { render_hints: Record<string, unknown> } = { ...node, render_hints };
     if (graph_position !== undefined) {
         next.position = graph_position;
     }
