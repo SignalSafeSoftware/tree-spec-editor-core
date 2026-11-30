@@ -1,20 +1,17 @@
-# Current npm release: @signalsafe/tree-spec-editor-core 0.2.5
+# Release: @signalsafe/tree-spec-editor-core 0.2.6
 
-The trusted-publishing migration prepares patch `0.2.5` under immutable
-GitHub tag `v0.2.5`. Current release and authentication instructions are in
-[RELEASING.md](../RELEASING.md); the migration uses GitHub Actions OIDC rather than
-a permanent npm publishing token. Runtime exports and dependency ranges are
-unchanged by this patch. Host adoption and Python releases remain independent.
+This maintenance release candidate is prepared through the repository's normal protected-branch and hosted release workflow. The framework-free editor model retains its existing exports and TreeSpec 0.4.x dependency boundary. Hosts continue to own persistence, authorization and presentation.
 
-The release workflow is the source of publication evidence. This documentation
-follow-up does not reseal or republish an immutable package archive or move a tag.
+The declarations preserve explicit clearing of optional editor hints. `patchEditorHints` also declares the concrete `render_hints` record that its implementation always returns, including after clearing the last appearance hint. These declaration refinements leave all runtime JavaScript unchanged from the prior 0.2.6 candidate. No React, host code or compatibility aliases were introduced.
 
-## Historical release and state record
+Qualification used Node 24.16.0 and TypeScript 7.0.2: strict source and clear-last-hint regression compilation with library checking enabled, 227 passing package tests with the existing 100% coverage gates, and normal packed runtime/declaration consumers. DeliveryPlus and learning-react use the same candidate in their coordinated local package cohort. Publication is established only by the hosted release workflow and registry archive verification; the review cohort records the local candidate identities.
 
-The previous snapshot below is retained for context; its version and publication
-status statements apply to that earlier snapshot.
+## Trusted publishing
 
-### Release candidate: @signalsafe/tree-spec-editor-core 0.2.4
+The existing GitHub Actions OIDC publisher and protected-branch checks remain unchanged. See [RELEASING.md](../RELEASING.md) for authentication, designated publisher and token retirement requirements. Version 0.2.5 introduced that publishing migration without changing runtime exports.
+
+## Historical release candidate 0.2.4
+
 
 The published baseline is 0.2.3. Update normal registry dependencies and frozen locks to the verified TreeSpec 0.4.5 maintenance line while preserving domain-neutral authoring helpers. Existing public exports and runtime behavior remain compatible. The source was reconciled with current remote refactors and additional regression tests while preserving original uncommitted work separately.
 
