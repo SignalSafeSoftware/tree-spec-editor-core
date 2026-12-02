@@ -56,7 +56,7 @@ export function moveChoiceInTree(
     if (fromIndex < 0) return null;
 
     if (fromNodeId === toNodeId) {
-        const clampedIndex = Math.max(0, Math.min(toIndex, fromChoices.length - 1));
+        const clampedIndex = Math.max(0, Math.min(toIndex, fromChoices.length));
         if (clampedIndex === fromIndex) return null;
         const reordered = reorderChoicesAtIndex(fromChoices, fromIndex, clampedIndex);
         return {

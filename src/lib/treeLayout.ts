@@ -235,9 +235,17 @@ export function autoLayoutTree(tree: EditorTree): EditorTree {
         return { ...tree, nodes: { ...tree.nodes } };
     }
 
-    const reachable = collectReachableInterNode(tree);
+    const layoutTree: EditorTree = {
+        ...tree,
+        transitions: [...tree.transitions, ...Object.values(tree.nodes).flatMap(node =>
+            node.type === 'node' && node.next
+                ? [{ id: `automatic:${node.id}`, fromNodeId: node.id, fromChoiceId: '', toNodeId: node.next }]
+                : [],
+        )],
+    };
+    const reachable = collectReachableInterNode(layoutTree);
     const hasEndTarget = tree.transitions.some((transition) => transition.toNodeId === END_NODE_ID);
-    const dagrePositions = layoutWithDagre(tree, reachable, hasEndTarget);
+    const dagrePositions = layoutWithDagre(layoutTree, reachable, hasEndTarget);
 
     const nextNodes: Record<string, EditorNode> = Object.fromEntries(
         Object.entries(tree.nodes).map(([id, node]) => [id, { ...node }]),

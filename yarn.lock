@@ -186,10 +186,10 @@
   resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz#e3fcee093fbb5ce765e1ad088ff4de2889f6f9be"
   integrity sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==
 
-"@signalsafe/tree-spec@^0.4.5":
-  version "0.4.5"
-  resolved "https://registry.yarnpkg.com/@signalsafe/tree-spec/-/tree-spec-0.4.5.tgz#3c72bdaf18919b97c379dfe46d891b416c6cc4e2"
-  integrity sha512-oTMw+iPDAs9a/FUsDHDHSA6A+zK3vbI8e7K4ygJFziozU+c0vJjonpd2Tce94wXPPs76ukozp7NZijMIOw6hYQ==
+"@signalsafe/tree-spec@^0.4.7":
+  version "0.4.7"
+  resolved "https://registry.yarnpkg.com/@signalsafe/tree-spec/-/tree-spec-0.4.7.tgz#fd1d20b0fe9707a6cc3d0f4a8882104dce5ad42b"
+  integrity sha512-L5/k/AsM4w0McnZuTCBBDuYHRwws/I1R2MmNPL3XZRVqOeroq4Mklj/sXVuegOk4By9QebTYCx7jXo73FsZrBA==
 
 "@tybys/wasm-util@^0.10.3":
   version "0.10.4"

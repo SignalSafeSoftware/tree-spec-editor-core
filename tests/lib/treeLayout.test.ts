@@ -243,3 +243,16 @@ describe('treeLayout', () => {
         expect(laidOut.nodes.free?.position?.y).toBeGreaterThan(freePosition!.y);
     });
 });
+
+
+it('lays out automatic Next links without creating learner transitions', () => {
+    const tree: EditorTree = { start_node: 'intro', nodes: {
+        intro: { id: 'intro', type: 'node', prompt: 'Welcome', choices: [], next: 'question' },
+        question: { id: 'question', type: 'prompt', prompt: 'Choose', choices: [] },
+        missing: { id: 'missing', type: 'node', prompt: 'Missing next', choices: [] },
+    }, transitions: [] };
+    const result = autoLayoutTree(tree);
+    expect(result.nodes.question.position.x).toBeGreaterThan(result.nodes.intro.position.x);
+    expect(result.transitions).toEqual([]);
+    expect(result.nodes.intro.next).toBe('question');
+});
