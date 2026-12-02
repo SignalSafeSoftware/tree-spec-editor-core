@@ -1,3 +1,7 @@
+# tree-spec-editor-core 0.2.7 — 2026-12-02
+
+Fix final-position choice reordering without changing choice IDs or transitions.
+
 # Changelog
 
 ## 0.2.6 — 2026-11-29
@@ -108,3 +112,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.1.5]: https://github.com/SignalSafeSoftware/tree-spec-editor-core/compare/v0.1.4...v0.1.5
 [0.1.3]: https://github.com/SignalSafeSoftware/tree-spec-editor-core/releases/tag/v0.1.3
 [0.1.2]: https://github.com/SignalSafeSoftware/tree-spec-editor-core/releases/tag/v0.1.2
+
+Fix same-node choice insertion at the end of the list without changing choice IDs or transitions.

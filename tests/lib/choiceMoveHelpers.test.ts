@@ -54,6 +54,14 @@ describe('moveChoiceInTree', () => {
         expect(next?.nodes.start?.choices.map((choice) => choice.id)).toEqual(['c2', 'c1']);
     });
 
+    it('allows insertion after the final choice without changing route identities', () => {
+        const tree=createTree();
+        const next=moveChoiceInTree(tree,'start','c1','start',2);
+        expect(next?.nodes.start?.choices.map(choice=>choice.id)).toEqual(['c2','c1']);
+        expect(next?.transitions).toBe(tree.transitions);
+        expect(tree.nodes.start?.choices.map(choice=>choice.id)).toEqual(['c1','c2']);
+    });
+
     it('moves a choice to another node and rewrites its outgoing transition', () => {
         const next = moveChoiceInTree(createTree(), 'start', 'c1', 'target', 1);
         expect(next?.nodes.start?.choices.map((choice) => choice.id)).toEqual(['c2']);
