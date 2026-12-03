@@ -153,3 +153,5 @@ See [SECURITY.md](./SECURITY.md). This package manipulates **authoring data in m
 Release `0.2.4` is a compatible maintenance update over published `0.2.3`. It adopts verified current dependencies and reviewed tooling without changing the public authoring model or host responsibilities. The core remains React/DOM-free. See [release preparation](./RELEASING.md) for exact quality, artifact and publication gates.
 
 See the [current release documentation](docs/current-release-candidate.md) for release-specific compatibility and verification boundaries.
+
+Canvas edge labels support per-choice `render_hints.editor.labelWidth` (80–600px, default 200px). Automatic layout reserves horizontal room for wrapping labels and separates incoming labels into lanes; label positions follow their connected nodes. These hints do not affect learner text.

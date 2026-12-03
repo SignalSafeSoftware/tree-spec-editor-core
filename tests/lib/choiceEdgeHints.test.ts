@@ -110,3 +110,7 @@ describe('choiceEdgeHints', () => {
         expect(getChoiceEdgeHints(choice)).toEqual({ strokeColor: '#112233' });
     });
 });
+it('accepts finite label widths within the canvas bounds and ignores invalid values', () => {
+    for (const labelWidth of [80, 200, 600]) expect(getChoiceEdgeHints(sampleChoice({ render_hints: { editor: { labelWidth } } })).labelWidth).toBe(labelWidth);
+    for (const labelWidth of [79, 601, NaN, Infinity, '200']) expect(getChoiceEdgeHints(sampleChoice({ render_hints: { editor: { labelWidth } } })).labelWidth).toBeUndefined();
+});

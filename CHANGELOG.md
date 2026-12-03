@@ -1,3 +1,7 @@
+## 0.2.8 — 2026-12-03
+
+Wrap edge labels at an authored width and reserve label lanes during automatic graph layout.
+
 # tree-spec-editor-core 0.2.7 — 2026-12-02
 
 Fix final-position choice reordering without changing choice IDs or transitions.
@@ -114,3 +118,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.1.2]: https://github.com/SignalSafeSoftware/tree-spec-editor-core/releases/tag/v0.1.2
 
 Fix same-node choice insertion at the end of the list without changing choice IDs or transitions.
+
+- Local: wrap canvas edge labels using authored label width and reserve label space during automatic layout.

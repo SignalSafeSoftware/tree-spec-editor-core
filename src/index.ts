@@ -159,3 +159,5 @@ export type { GraphSelectionFocus } from './lib/selectionFocus.js';
 export { coerceTreeSpecWireForEditor } from './lib/coerceTreeSpecWire.js';
 
 export type { TreeSpecIssue, TreeSpecWire, GraphEditorEdgeType } from '@signalsafe/tree-spec';
+
+export { DEFAULT_EDGE_LABEL_WIDTH, EDGE_LABEL_LINE_HEIGHT, EDGE_LABEL_GAP, getEdgeLabelSize } from './lib/edgeLabelLayout.js';

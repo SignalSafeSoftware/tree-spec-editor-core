@@ -1,8 +1,10 @@
 import dagre from 'dagre';
+import { getEdgeLabelSize, EDGE_LABEL_GAP } from './edgeLabelLayout.js';
+import { shouldShowEdgeLabel } from './choiceEdgeHints.js';
 
 import { END_NODE_ID, type EditorNode, type EditorTree } from '../model.js';
 import { patchGraphEditorMeta } from './graphEditorLayout.js';
-import { DEFAULT_GRAPH_NODE_WIDTH, isNodeLocked } from './nodeHints.js';
+import { DEFAULT_GRAPH_NODE_WIDTH, isNodeLocked, getEditorHints, resolveCanvasNodeWidth } from './nodeHints.js';
 
 /** Canvas snap grid used by auto-layout and the React Flow editor. */
 export const LAYOUT_SNAP_GRID = 20;
@@ -192,10 +194,24 @@ function layoutWithDagre(
 ): Map<string, { x: number; y: number }> {
     const g = new dagre.graphlib.Graph();
     g.setDefaultEdgeLabel(() => ({}));
-    g.setGraph({ rankdir: 'LR', nodesep: 60, ranksep: 140, marginx: 40, marginy: 40 });
+    const labelSizes = tree.transitions.flatMap((transition) => {
+        const choice = tree.nodes[transition.fromNodeId]?.choices.find(item => item.id === transition.fromChoiceId);
+        return choice && shouldShowEdgeLabel(choice) ? [getEdgeLabelSize(choice, `${choice.label} → ${transition.toNodeId}`)] : [];
+    });
+    const labelWidth = Math.max(140, ...labelSizes.map(size => size.width + 80));
+    const labelHeight = Math.max(0, ...Object.keys(tree.nodes).map(id => tree.transitions
+        .filter(transition => transition.fromNodeId === id)
+        .reduce((height, transition) => {
+            const choice = tree.nodes[id].choices.find(item => item.id === transition.fromChoiceId);
+            return choice && shouldShowEdgeLabel(choice) ? height + getEdgeLabelSize(choice, `${choice.label} → ${transition.toNodeId}`).height + EDGE_LABEL_GAP : height;
+        }, 0)));
+    g.setGraph({ rankdir: 'LR', nodesep: Math.max(60, labelHeight), ranksep: labelWidth, marginx: 40, marginy: 40 });
 
     for (const id of reachable) {
-        g.setNode(id, { width: DEFAULT_GRAPH_NODE_WIDTH, height: DEFAULT_NODE_LAYOUT_HEIGHT });
+        const hints = getEditorHints(tree.nodes[id]);
+        const width = resolveCanvasNodeWidth(hints);
+        const height = hints.height ?? Math.max(DEFAULT_NODE_LAYOUT_HEIGHT, 80 + Math.ceil((tree.nodes[id].prompt ?? '').length * 8 / width) * 20 + tree.nodes[id].choices.length * 64);
+        g.setNode(id, { width, height });
     }
 
     if (includeEndSink) {
@@ -212,8 +228,7 @@ function layoutWithDagre(
     const positions = new Map<string, { x: number; y: number }>();
     for (const id of g.nodes()) {
         const layoutNode = g.node(id);
-        const width = id === END_NODE_ID ? END_LAYOUT_WIDTH : DEFAULT_GRAPH_NODE_WIDTH;
-        const height = id === END_NODE_ID ? 80 : DEFAULT_NODE_LAYOUT_HEIGHT;
+        const { width, height } = layoutNode;
         positions.set(
             id,
             snapPosition({
