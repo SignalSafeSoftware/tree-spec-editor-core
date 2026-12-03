@@ -10,6 +10,7 @@ import { RENDER_HINTS_EDITOR_NS } from './nodeHints.js';
 /** Per-choice canvas edge appearance stored under `choices[].render_hints.editor`. */
 export type ChoiceEdgeHints = {
     showLabel?: boolean;
+    labelWidth?: number;
     strokeColor?: string;
     edgeType?: GraphEditorEdgeType | 'default';
 };
@@ -49,6 +50,7 @@ export function getChoiceEdgeHints(choice: EditorChoice): ChoiceEdgeHints {
             : undefined;
 
     return {
+        ...(typeof editor.labelWidth === 'number' && Number.isFinite(editor.labelWidth) && editor.labelWidth >= 80 && editor.labelWidth <= 600 ? { labelWidth: editor.labelWidth } : {}),
         ...(typeof editor.showLabel === 'boolean' ? { showLabel: editor.showLabel } : {}),
         ...(typeof editor.strokeColor === 'string' ? { strokeColor: editor.strokeColor } : {}),
         ...(parsedEdgeType ? { edgeType: parsedEdgeType } : {}),

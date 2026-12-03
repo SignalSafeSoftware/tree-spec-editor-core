@@ -256,3 +256,15 @@ it('lays out automatic Next links without creating learner transitions', () => {
     expect(result.transitions).toEqual([]);
     expect(result.nodes.intro.next).toBe('question');
 });
+it('reserves more horizontal space for wide labels and respects fixed node dimensions', () => {
+    const tree = createTree();
+    const before = autoLayoutTree(tree);
+    tree.nodes.start.choices[0].render_hints = { editor: { labelWidth: 600 } };
+    tree.nodes.start.render_hints = { editor: { width: 500, height: 400 } };
+    const after = autoLayoutTree(tree);
+    expect(after.nodes.beta.position!.x).toBeGreaterThan(before.nodes.beta.position!.x);
+    delete tree.nodes.start.prompt;
+    tree.nodes.start.render_hints = { editor: { width: 500 } };
+    tree.nodes.start.choices[0].render_hints = { editor: { showLabel: false } };
+    expect(autoLayoutTree(tree).nodes.start.position).toBeDefined();
+});
