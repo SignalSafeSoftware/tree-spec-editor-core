@@ -43,12 +43,15 @@ function parseOutcomeErrorMessage(lowerMessage: string): string {
  */
 export function parsePydanticOutcomeErrors(msg: string): TreeSpecIssue[] | null {
     const issues: TreeSpecIssue[] = [];
-    const re = /input_value=\{'from': \['([^']+)', '([^']+)'\],[^}]*\}/g;
+    const message = parseOutcomeErrorMessage(msg.toLowerCase());
+    const re = /input_value=\{'from': \['([^']+)', '([^']+)'\],/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(msg)) !== null) {
+        const end = msg.indexOf('}', re.lastIndex);
+        if (end < 0) break;
+        re.lastIndex = end + 1;
         const node_id = m[1];
         const choice_id = m[2];
-        const message = parseOutcomeErrorMessage(msg.toLowerCase());
         issues.push({ severity: 'error', message, node_id, choice_id });
     }
     return issues.length ? issues : null;
