@@ -169,6 +169,12 @@ describe('editorHelpers', () => {
         ]);
     });
 
+    it('handles repeated incomplete payloads in linear scans and preserves multiple issues', () => {
+        const prefix = "input_value={'from': ['node', 'choice'],";
+        expect(parsePydanticOutcomeErrors(prefix.repeat(20000))).toBeNull();
+        expect(parsePydanticOutcomeErrors((prefix + " 'to': 'END'}").repeat(2))).toHaveLength(2);
+    });
+
     it('returns null when a validation message has no transition payloads', () => {
         expect(parsePydanticOutcomeErrors('Plain error without input_value context')).toBeNull();
     });
