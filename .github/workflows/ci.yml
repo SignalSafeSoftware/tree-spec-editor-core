@@ -34,7 +34,7 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Lint
               run: yarn lint
@@ -64,7 +64,10 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            - name: Build owning package explicitly
+              run: yarn build
 
             - name: Test with coverage
               run: yarn test:coverage
@@ -76,12 +79,30 @@ jobs:
                   name: coverage
                   path: coverage/lcov.info
 
+    dependency-audit:
+        timeout-minutes: 15
+        name: Full dependency advisory audit
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: "24"
+            - name: Use the owning npm version
+              run: npm install --global --ignore-scripts npm@11.21.2
+            - name: Enable Yarn
+              run: corepack enable
+            - name: Install complete frozen dependency graph without lifecycle scripts
+              run: yarn install --frozen-lockfile --ignore-scripts
+            - name: Audit every lock entry and advisory severity
+              run: npm run audit:dependencies
+
     scan:
         timeout-minutes: 30
         name: SonarCloud scan
-        needs: tests
+        needs: [checks, tests, smoke-package, dependency-audit]
         if: |
-            github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+            !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -89,6 +110,12 @@ jobs:
         env:
             SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
         steps:
+            - name: Require package and complete dependency verification
+              if: needs.checks.result != 'success' || needs.tests.result != 'success' || needs.smoke-package.result != 'success' || needs.dependency-audit.result != 'success'
+              run: |
+                  echo "::error::Package checks and complete dependency audit must succeed."
+                  exit 1
+
             - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
@@ -101,7 +128,10 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            - name: Build owning package explicitly
+              run: yarn build
 
             - name: Test with coverage
               run: yarn test:coverage
@@ -154,7 +184,7 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Smoke-test packed artifact
               run: yarn smoke:package
@@ -185,7 +215,7 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Verify artifact before publish
               run: yarn smoke:package

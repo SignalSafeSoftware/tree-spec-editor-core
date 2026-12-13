@@ -49,3 +49,57 @@ OIDC credentials. A successful tagged OIDC publication was verified during the
 November 2026 migration. npm publishing jobs do not read `NPM_TOKEN` or
 `NODE_AUTH_TOKEN` secrets. Keep registry-install credentials separate from
 publishing and never restore a permanent publish token as a fallback.
+
+## Complete dependency verification
+
+The existing required `SonarCloud scan` context requires every existing check,
+coverage matrix, installed package smoke check and `Full dependency advisory audit`
+to succeed. Failed or skipped prerequisites fail the scan explicitly. Yarn installs
+skip dependency lifecycle scripts; package builds run explicitly. The owning npm
+11.21.2 audit enumerates every exact registry version in the complete Yarn lock,
+including optional packages for other platforms and all advisory severities. The
+only manifest/lock is the root npm package and Yarn lock; there is no Python or
+nested package. Existing dependency review, fork guards, publication guards and
+historical release seals are retained. Local advisory results do not establish
+Sonar malicious-package, prohibited-license or vulnerability inventory status.
+
+## Picomatch usage review — 2026-12-13
+
+The existing lock retains Picomatch 4.0.7 through development Vite 8.3.8,
+Vitest 5.0.5 and tinyglobby 0.2.17. The active
+[CVE-2026-138148](https://github.com/advisories/GHSA-xf29-59h2-f9gj)
+affects glob deny matching of attacker-controlled names containing line terminators.
+No released fix was identified; the registry latest remains 4.0.7. npm's zero
+advisory result does not dismiss this separate provider risk.
+
+The package exports pure TypeScript editor operations and has no filesystem/glob,
+archive extraction or HTTP file-serving API. A normal installed production
+artifact contains no Picomatch, Vite, Vitest or Undici. Vitest uses trusted
+checked-in include/coverage selectors over repository files; JSON tree identifiers,
+labels and user content never become filesystem names, glob patterns or archive
+entries. `vitest run` uses Vite's internal module runner without `--ui`, browser
+mode or a configured externally listening server. Vite's `fsDenyGlob` participates
+in its HTTP file-loading access check; the package has no dev-server command or
+hosted fixture route exposing that path. The package smoke helper extracts no
+untrusted archive: it lists and installs an archive just built from this package.
+These specific paths support a narrow Safe candidate, pending independent review
+and the provider's authorized disposition. Development scope alone is not the
+reason. Re-review on a maintained patch, untrusted filesystem/archive inputs,
+new HTTP/UI/browser/dev-server exposure, selector changes or runtime dependency
+changes.
+
+The separate
+[CVE-2026-112366](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+was withdrawn as not a security issue. Its FalsePositive assessment is distinct
+from the active advisory. No provider status was changed by this local review.
+
+## Normal artifact verification
+
+The normal build now applies the same ESM-relative-import correction that the
+existing package smoke helper already applied. Previously `npm pack` ran prepare,
+which rebuilt extensionless relative imports after the smoke-only correction.
+The normal built archive now imports under Node without that smoke-only step.
+The production model source, root export contract, runtime dependency declarations,
+version and historical artifact seal are unchanged. New normal artifacts are
+identified separately in the remediation evidence; no registry publication or
+host adoption is implied.

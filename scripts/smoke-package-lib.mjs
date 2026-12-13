@@ -4,13 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/**
- * @param {{
- *   runtimeChecks?: Array<{ subpath?: string; exports: string[] }>;
- *   typecheckSubpaths?: string[];
- * }} config
- */
-function fixNodeEsmRelativeImports(targetDir) {
+export function fixNodeEsmRelativeImports(targetDir) {
     if (!fs.existsSync(targetDir)) {
         return;
     }
@@ -75,7 +69,9 @@ function fixNodeEsmRelativeImports(targetDir) {
     }
 
     if (changedFiles > 0) {
-        console.log(`fix-node-esm-relative-imports: updated ${changedFiles} file(s) in ${targetDir}`);
+        console.log(
+            `fix-node-esm-relative-imports: updated ${changedFiles} file(s) in ${targetDir}`,
+        );
     }
 }
 
@@ -121,8 +117,16 @@ function runStandaloneBuild(root, npmCmd) {
     }
 }
 
-export function runSmokePackage(config) {
-    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+/**
+ * @param {{
+ *   runtimeChecks?: Array<{ subpath?: string; exports: string[] }>;
+ *   typecheckSubpaths?: string[];
+ * }} config
+ */
+export function runSmokePackage(
+    config,
+    root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
+) {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
@@ -137,10 +141,14 @@ export function runSmokePackage(config) {
     runStandaloneBuild(root, npmCmd);
 
     const packDir = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-pack-'));
-    const packOutput = execFileSync(npmCmd, ['pack', '--ignore-scripts', '--pack-destination', packDir], {
-        cwd: root,
-        encoding: 'utf8',
-    });
+    const packOutput = execFileSync(
+        npmCmd,
+        ['pack', '--ignore-scripts', '--pack-destination', packDir],
+        {
+            cwd: root,
+            encoding: 'utf8',
+        },
+    );
     const tgzName = packOutput
         .trim()
         .split('\n')
@@ -189,7 +197,7 @@ export function runSmokePackage(config) {
             )}\n`,
         );
 
-        run(['install', '--no-fund', '--no-audit'], { cwd: consumerDir });
+        run(['install', '--ignore-scripts', '--no-fund', '--no-audit'], { cwd: consumerDir });
 
         if (config.runtimeChecks?.length) {
             runRuntimeChecks(consumerDir, pkg.name, config.runtimeChecks);
@@ -269,8 +277,9 @@ function runTypeChecks(consumerDir, packageName, subpaths) {
                     module: 'NodeNext',
                     moduleResolution: 'NodeNext',
                     strict: true,
+                    noUncheckedIndexedAccess: true,
                     noEmit: true,
-                    skipLibCheck: true,
+                    skipLibCheck: false,
                 },
                 include: ['consumer.ts'],
             },
@@ -286,17 +295,13 @@ function runTypeChecks(consumerDir, packageName, subpaths) {
     console.log('type declaration checks OK');
 }
 
-function verifyTarballContents(tgzPath, pkg) {
+export function verifyTarballContents(tgzPath, pkg) {
     const listing = execFileSync('tar', ['-tf', tgzPath], { encoding: 'utf8' })
         .trim()
         .split('\n')
         .filter(Boolean);
 
-    const required = new Set([
-        'package/package.json',
-        'package/README.md',
-        'package/LICENSE',
-    ]);
+    const required = new Set(['package/package.json', 'package/README.md', 'package/LICENSE']);
 
     const addPackagePath = (relativePath) => {
         if (!relativePath) {

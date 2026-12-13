@@ -19,11 +19,18 @@ export default defineConfig({
     },
     test: {
         environment: "node",
-        include: ["tests/**/*.test.ts"],
+        include: ["tests/**/*.test.ts", "tests/**/*.test.mjs"],
         coverage: {
             provider: "v8",
-            thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
-            include: ["src/**"],
+            thresholds: {
+                statements: 95,
+                branches: 95,
+                functions: 100,
+                lines: 95,
+                "src/**": { statements: 100, branches: 100, functions: 100, lines: 100 },
+                "scripts/**": { statements: 90, branches: 80, functions: 100, lines: 90 },
+            },
+            include: ["src/**", "scripts/**", "vitest.config.ts"],
             exclude: ["src/**/*.d.ts"],
             reporter: ["text", "lcov"],
             reportsDirectory: "coverage",
