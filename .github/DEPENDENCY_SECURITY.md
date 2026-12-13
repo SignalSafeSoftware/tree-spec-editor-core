@@ -103,3 +103,27 @@ The production model source, root export contract, runtime dependency declaratio
 version and historical artifact seal are unchanged. New normal artifacts are
 identified separately in the remediation evidence; no registry publication or
 host adoption is implied.
+
+## Portable archive-listing command review
+
+The package smoke checker retains a real executable lookup for `tar`. Its
+`execFileSync` call uses the fixed `-tf` operation, a separate absolute argument
+for the archive just produced by the owning package, and no shell. It lists
+archive members; it does not extract or execute their contents. Application or
+tree data do not control the command, PATH, archive or caller. The verification
+scripts are outside the normal runtime archive.
+
+Independent review supports a narrowly scoped false-positive disposition for
+this configured trust boundary. Inherited PATH can contain writable directories;
+this document does not claim otherwise. The same build actor already executes
+the checkout, tests and installed compiler at the same privilege. Candidate CI
+code is not inherently trusted, and tagged publication still requires a trusted
+runner, tag and toolchain. Re-review an untrusted caller/PATH/plugin, a new
+privilege boundary, externally supplied archives or extraction. No generic
+development-only exemption or Accepted disposition is authorized.
+
+The separate compiler lookup was remediated: the active absolute Node executable
+now runs the exact installed consumer TypeScript CLI, without npx lookup or
+automatic-install fallback. Existing tests assert real archive, type and runtime
+verification output. Independent Node 24 and author Node 22/24 runs passed all
+245 tests, and all 77 normal artifact members match build and installed bytes.

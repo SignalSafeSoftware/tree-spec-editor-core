@@ -153,8 +153,7 @@ export function runSmokePackage(
         .trim()
         .split('\n')
         .map((line) => line.trim())
-        .filter(Boolean)
-        .pop();
+        .findLast(Boolean);
     if (!tgzName) {
         throw new Error('npm pack did not return a tarball name');
     }
@@ -246,8 +245,9 @@ function runRuntimeChecks(consumerDir, packageName, runtimeChecks) {
         const alias = `mod${index}`;
         lines.push(`const ${alias} = await import(${JSON.stringify(spec)});`);
         for (const exportName of check.exports) {
+            const message = JSON.stringify(`missing export ${exportName} from ${spec}`);
             lines.push(
-                `assert.ok(typeof ${alias}.${exportName} !== "undefined", ${JSON.stringify(`missing export ${exportName} from ${spec}`)});`,
+                `assert.ok(typeof ${alias}.${exportName} !== "undefined", ${message});`,
             );
         }
         lines.push('');
@@ -288,7 +288,8 @@ function runTypeChecks(consumerDir, packageName, subpaths) {
         )}\n`,
     );
 
-    execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], {
+    const compiler = path.join(consumerDir, 'node_modules/typescript/bin/tsc');
+    execFileSync(process.execPath, [compiler, '-p', 'tsconfig.json'], {
         cwd: consumerDir,
         stdio: 'inherit',
     });

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     fixNodeEsmRelativeImports,
     runSmokePackage,
@@ -146,7 +146,18 @@ describe('owning package production tools', () => {
     }, 120000);
 
     it('checks the real owning public root and strict installed declarations', async () => {
-        await import('../scripts/fix-node-esm-relative-imports.mjs');
-        await import('../scripts/smoke-package.mjs');
+        const output = vi.spyOn(console, 'log');
+        const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+        try {
+            await import('../scripts/fix-node-esm-relative-imports.mjs');
+            await import('../scripts/smoke-package.mjs');
+            expect(output).toHaveBeenCalledWith(
+                expect.stringMatching(/^tarball contents audit OK \(\d+ paths\)$/),
+            );
+            expect(output).toHaveBeenCalledWith('type declaration checks OK');
+            expect(output).toHaveBeenCalledWith(`smoke-package: OK (${pkg.name}@${pkg.version})`);
+        } finally {
+            output.mockRestore();
+        }
     }, 120000);
 });
