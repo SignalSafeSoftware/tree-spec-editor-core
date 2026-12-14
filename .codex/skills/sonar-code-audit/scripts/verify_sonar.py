@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail package CI on incomplete Sonar code, dependency or coverage evidence."""
 
 from __future__ import annotations
@@ -246,7 +245,7 @@ class Client:
                 data = json.load(response)
         except urllib.error.HTTPError as error:
             raise VerificationError(f"{endpoint}: HTTP {error.code}; evidence unknown") from None
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeError):
+        except (urllib.error.URLError, TimeoutError, ValueError):
             raise VerificationError(f"{endpoint}: evidence unavailable or invalid") from None
         if not isinstance(data, dict):
             raise VerificationError(f"{endpoint}: expected an object")
@@ -364,7 +363,7 @@ def output_file(root: Path, value: str) -> Iterator[tuple[TextIO, bool]]:
 def require_owned_output(stream: TextIO) -> None:
     try:
         document = json.load(stream)
-    except (ValueError, UnicodeError):
+    except ValueError:
         raise VerificationError(
             "Existing output is not an owned generated report; choose a new path"
         ) from None
@@ -645,14 +644,11 @@ def report_task(
     root: Path | None = None,
 ) -> dict[str, str]:
     checkout = Path.cwd() if root is None else root
-    fields = {
-        key: value
-        for key, value in (
-            line.split("=", 1)
-            for line in read_text(checkout, str(path)).splitlines()
-            if "=" in line
-        )
-    }
+    fields = {}
+    for line in read_text(checkout, str(path)).splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            fields[key] = value
     if fields.get("serverUrl", "").rstrip("/") != HOST or fields.get("projectKey") != project:
         raise VerificationError("Scanner task server/project mismatch")
     task = fields.get("ceTaskId", "")
@@ -759,7 +755,7 @@ def collect(
             "hotspots": "explicit count and review measures",
             "dependencies": "explicit overall/new all-risk counts; nonzero requires dedicated risk review",
         },
-        "queriedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "queriedAt": datetime.datetime.now(datetime.UTC).isoformat(),
     }
 
 

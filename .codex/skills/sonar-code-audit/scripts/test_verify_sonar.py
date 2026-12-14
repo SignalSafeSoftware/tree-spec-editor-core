@@ -139,7 +139,7 @@ class Decisions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report-task.txt"
             path.write_text(
-                "serverUrl=https://sonarcloud.io\nprojectKey=example\nceTaskId=task-1\ndashboardUrl=https://sonarcloud.io/dashboard?id=example&pullRequest=42\n",
+                "\nserverUrl=https://sonarcloud.io\nprojectKey=example\nceTaskId=task-1\ndashboardUrl=https://sonarcloud.io/dashboard?id=example&pullRequest=42\n",
                 encoding="utf-8",
             )
             self.assertEqual(
@@ -263,9 +263,11 @@ class EvidenceValidation(unittest.TestCase):
         self.assertEqual(request.full_url, "https://sonarcloud.io/api/issues/search?project=a%2Fb")
         self.assertEqual(request.get_header("Authorization"), "Bearer unit-test-only-credential")
         self.assertEqual(opening.call_args.kwargs["timeout"], 30)
-        with patch("urllib.request.OpenerDirector.open", return_value=io.BytesIO(b"[]")):
-            with self.assertRaisesRegex(verifier.VerificationError, "expected an object"):
-                client.read("issues/search", {})
+        with (
+            patch("urllib.request.OpenerDirector.open", return_value=io.BytesIO(b"[]")),
+            self.assertRaisesRegex(verifier.VerificationError, "expected an object"),
+        ):
+            client.read("issues/search", {})
 
     def test_authenticated_transport_rejects_same_host_and_cross_host_redirects(self):
         client = verifier.Client("unit-test-only-credential")
@@ -305,6 +307,7 @@ class EvidenceValidation(unittest.TestCase):
             ),
             urllib.error.URLError("unit-test-only-credential"),
             TimeoutError("unit-test-only-credential"),
+            ValueError("Invalid header value: unit-test-only-credential"),
         ]
         for failure in failures:
             with (
@@ -315,9 +318,11 @@ class EvidenceValidation(unittest.TestCase):
                     client.read("issues/search", {})
                 self.assertNotIn("unit-test-only-credential", str(caught.exception))
                 self.assertNotIn("private server body", str(caught.exception))
-        with patch("urllib.request.OpenerDirector.open", return_value=io.BytesIO(b"not JSON")):
-            with self.assertRaisesRegex(verifier.VerificationError, "unavailable or invalid"):
-                client.read("issues/search", {})
+        with (
+            patch("urllib.request.OpenerDirector.open", return_value=io.BytesIO(b"not JSON")),
+            self.assertRaisesRegex(verifier.VerificationError, "unavailable or invalid"),
+        ):
+            client.read("issues/search", {})
 
     def test_inventory_validation_and_bounded_pagination(self):
         invalid = [
