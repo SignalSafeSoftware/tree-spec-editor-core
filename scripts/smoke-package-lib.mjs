@@ -26,9 +26,6 @@ export function fixNodeEsmRelativeImports(targetDir) {
     };
 
     const resolveRuntimeSpecifier = (filePath, specifier) => {
-        if (!specifier.startsWith('./') && !specifier.startsWith('../')) {
-            return specifier;
-        }
         if (explicitExtensionRe.test(specifier)) {
             return specifier;
         }
@@ -130,14 +127,6 @@ export function runSmokePackage(
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-    const run = (args, opts = {}) => {
-        execFileSync(npmCmd, args, {
-            cwd: opts.cwd || root,
-            stdio: 'inherit',
-            env: { ...process.env, ...opts.env },
-        });
-    };
-
     runStandaloneBuild(root, npmCmd);
 
     const packDir = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-pack-'));
@@ -196,7 +185,10 @@ export function runSmokePackage(
             )}\n`,
         );
 
-        run(['install', '--ignore-scripts', '--no-fund', '--no-audit'], { cwd: consumerDir });
+        execFileSync(npmCmd, ['install', '--ignore-scripts', '--no-fund', '--no-audit'], {
+            cwd: consumerDir,
+            stdio: 'inherit',
+        });
 
         if (config.runtimeChecks?.length) {
             runRuntimeChecks(consumerDir, pkg.name, config.runtimeChecks);

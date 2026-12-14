@@ -36,11 +36,12 @@ function archive(root, files) {
 
 describe('owning package production tools', () => {
     it('keeps source coverage and package test collection strict', () => {
-        expect(config.test.coverage.thresholds['src/**']).toEqual({
+        expect(config.test.coverage.thresholds).toEqual({
             statements: 100,
             branches: 100,
             functions: 100,
             lines: 100,
+            perFile: true,
         });
         expect(config.test.include).toContain('tests/**/*.test.mjs');
     });

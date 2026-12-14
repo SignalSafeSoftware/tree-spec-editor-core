@@ -23,12 +23,11 @@ export default defineConfig({
         coverage: {
             provider: "v8",
             thresholds: {
-                statements: 95,
-                branches: 95,
+                statements: 100,
+                branches: 100,
                 functions: 100,
-                lines: 95,
-                "src/**": { statements: 100, branches: 100, functions: 100, lines: 100 },
-                "scripts/**": { statements: 90, branches: 80, functions: 100, lines: 90 },
+                lines: 100,
+                perFile: true,
             },
             include: ["src/**", "scripts/**", "vitest.config.ts"],
             exclude: ["src/**/*.d.ts"],
