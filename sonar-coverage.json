@@ -1,0 +1,10 @@
+{
+  "reports": [
+    "coverage/lcov.info",
+    "coverage/config.lcov",
+    "coverage/sonar-policy.xml"
+  ],
+  "nonExecutable": {
+    "src/index.ts": "Public export-only barrel containing static named re-exports and type exports; no owned executable expressions, functions or statements. Native V8 confirms LF=0; runtime targets and installed public root are covered by owning module and package-boundary tests."
+  }
+}

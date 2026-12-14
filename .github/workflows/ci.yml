@@ -77,7 +77,7 @@ jobs:
               uses: actions/upload-artifact@v7
               with:
                   name: coverage
-                  path: coverage/lcov.info
+                  path: coverage/
 
     dependency-audit:
         timeout-minutes: 15
@@ -101,14 +101,14 @@ jobs:
         timeout-minutes: 30
         name: SonarCloud scan
         needs: [checks, tests, smoke-package, dependency-audit]
-        if: |
-            !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: '!cancelled()'
         runs-on: ubuntu-latest
         permissions:
             contents: read
             pull-requests: write
         env:
             SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+            SONAR_READ_TOKEN: ${{ secrets.SONAR_READ_TOKEN }}
         steps:
             - name: Require package and complete dependency verification
               if: needs.checks.result != 'success' || needs.tests.result != 'success' || needs.smoke-package.result != 'success' || needs.dependency-audit.result != 'success'
@@ -123,6 +123,10 @@ jobs:
             - uses: actions/setup-node@v7
               with:
                   node-version: ${{ env.PUBLISH_NODE_VERSION }}
+
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
 
             - name: Enable Yarn
               run: corepack enable
@@ -141,6 +145,34 @@ jobs:
                   test -f coverage/lcov.info
                   grep '^SF:src/' coverage/lcov.info
 
+            - name: Verify shared completion checker with full branch coverage
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+
+            - name: Record and validate the actual analysis scope
+              env:
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  test -n "$SONAR_TOKEN" || { echo "::error::Trusted Sonar analysis is required for package completion."; exit 1; }
+                  revision="$(git rev-parse HEAD)"
+                  if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                    branch="$GITHUB_HEAD_REF"
+                  elif [ "$GITHUB_REF_TYPE" = tag ]; then
+                    git fetch origin "refs/heads/$DEFAULT_BRANCH"
+                    test "$revision" = "$(git rev-parse FETCH_HEAD)" || { echo "::error::A release tag must match the current default branch before analyzing it as that branch."; exit 1; }
+                    branch="$DEFAULT_BRANCH"
+                  else
+                    branch="$GITHUB_REF_NAME"
+                  fi
+                  echo "SONAR_SCANNED_REVISION=$revision" >> "$GITHUB_ENV"
+                  echo "SONAR_SCANNED_BRANCH=$branch" >> "$GITHUB_ENV"
+
             - name: SonarCloud scan
               uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
               env:
@@ -149,7 +181,25 @@ jobs:
                   # This project's SonarCloud GitHub binding returns 404 for
                   # pullrequest lookup. Analyze PRs as branches until the
                   # binding is repaired in SonarCloud.
-                  args: ${{ github.event_name == 'pull_request' && format('-Dsonar.branch.name={0} -Dsonar.qualitygate.wait=true', github.head_ref) || '-Dsonar.qualitygate.wait=true' }}
+                  args: -Dsonar.branch.name=${{ env.SONAR_SCANNED_BRANCH }} -Dsonar.scm.revision=${{ env.SONAR_SCANNED_REVISION }} -Dsonar.qualitygate.wait=true
+
+            - name: Enforce complete Sonar inventories and raw coverage
+              env:
+                  SONAR_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: |
+                  python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py \
+                    --project signalsafe-package-tree-spec-editor-core --branch "$SONAR_SCANNED_BRANCH" \
+                    --default-branch "$SONAR_DEFAULT_BRANCH" --revision "$SONAR_SCANNED_REVISION"
+
+            - name: Preserve complete verification evidence
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: sonar-completion-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: |
+                      sonar-verification.json
+                      coverage/
+                  if-no-files-found: error
 
             - name: Sonar PR comment
               if: github.event_name == 'pull_request'
