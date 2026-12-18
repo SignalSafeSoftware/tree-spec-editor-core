@@ -6,3 +6,5 @@ coverage/
 __pycache__/
 *.pyc
 sonar-verification.json
+
+.yarn/install-state.gz
