@@ -85,7 +85,7 @@ jobs:
               run: yarn build
 
             - name: Test with coverage
-              run: yarn test:coverage
+              run: npm run test:coverage
 
             - name: Record the Node 24 coverage revision and digest
               if: matrix.node-version == '24'
@@ -179,7 +179,7 @@ jobs:
                      [[ "$(cat coverage/revision.txt)" != "$GITHUB_SHA" ]] ||
                      ! sha256sum coverage/lcov.info coverage/config.lcov | cmp - coverage/lcov.sha256; then
                       echo "Coverage unavailable or invalid. Regenerating on Node 24."
-                      yarn test:coverage
+                      npm run test:coverage
                   fi
                   test -s coverage/config.lcov
                   test -s coverage/lcov.info
@@ -277,7 +277,7 @@ jobs:
               run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Smoke-test packed artifact
-              run: yarn smoke:package
+              run: npm run smoke:package
 
     publish:
         timeout-minutes: 30
@@ -311,7 +311,7 @@ jobs:
               run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Verify artifact before publish
-              run: yarn smoke:package
+              run: npm run smoke:package
 
             - name: Check package version
               run: node -e "const p=require('./package.json'); console.log(p.name, p.version)"
