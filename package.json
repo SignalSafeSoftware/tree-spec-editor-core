@@ -58,7 +58,7 @@
         "prepublishOnly": "npm run build",
         "prepare": "npm run build",
         "test": "vitest run",
-        "test:coverage": "yarn test --coverage && yarn test:coverage:config",
+        "test:coverage": "npm test -- --coverage && npm run test:coverage:config",
         "test:monorepo": "cd ../../frontend && yarn vitest run --config vitest.tree-spec-editor-core.config.ts",
         "audit:dependencies": "node scripts/audit-dependencies.mjs",
         "test:coverage:config": "node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/config.lcov tests/configuration-contract.mjs"
