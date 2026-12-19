@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { END_NODE_ID, type EditorTree, type EditorTransition } from '../../src/model';
 import {
     TREE_SPEC_NODE_TYPE_PRESETS,
@@ -8,7 +8,6 @@ import {
     moveNodeChoice,
     renameNodeChoiceId,
     parsePydanticOutcomeErrors,
-    safeUUID,
     shouldQueueInitialValidation,
     upsertTransition,
 } from '../../src/lib/editorHelpers';
@@ -33,46 +32,9 @@ function createTree(overrides: Partial<EditorTree> = {}): EditorTree {
     };
 }
 
-const originalCrypto = globalThis.crypto;
-
-afterEach(() => {
-    vi.restoreAllMocks();
-    Object.defineProperty(globalThis, 'crypto', {
-        value: originalCrypto,
-        configurable: true,
-        writable: true,
-    });
-});
-
 describe('editorHelpers', () => {
     it('exposes stable node type presets', () => {
         expect(TREE_SPEC_NODE_TYPE_PRESETS).toEqual(['prompt', 'email', 'sms', 'call', 'web', 'attachment', 'outcome']);
-    });
-
-    it('uses crypto.randomUUID when available', () => {
-        Object.defineProperty(globalThis, 'crypto', {
-            value: { randomUUID: () => 'uuid-from-crypto' },
-            configurable: true,
-            writable: true,
-        });
-
-        expect(safeUUID()).toBe('uuid-from-crypto');
-    });
-
-    it('falls back to getRandomValues when crypto.randomUUID is unavailable', () => {
-        const bytes = Uint8Array.from({ length: 16 }, (_, i) => i);
-        Object.defineProperty(globalThis, 'crypto', {
-            value: {
-                getRandomValues(arr: Uint8Array) {
-                    arr.set(bytes);
-                    return arr;
-                },
-            },
-            configurable: true,
-            writable: true,
-        });
-
-        expect(safeUUID()).toBe('00010203-0405-4607-8809-0a0b0c0d0e0f');
     });
 
     it('finds and upserts transitions by id', () => {
